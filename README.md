@@ -66,9 +66,19 @@ This project aims to solve those problems through a structured pipeline:
 (v2.1 – v3.0): FastAPI (decoupled REST backend), React Native / Expo (cross-platform mobile client)
 ***
 
-Version Roadmap & Progress
+Progress & Version Roadmap
 
 ***
+
+dev notes : Progress
+
+v0.1: Meal count and allergy input are present,
+ but diet and notes controls are still missing.
+
+v0.2: Basic pantry selection, quantities, 
+and units are present, but the ingredient 
+catalog is small and not searchable yet
+
 
 PHASE 1:
 
