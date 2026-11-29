@@ -7,7 +7,7 @@ from master_ingredient_list import MASTER_INGREDIENTS
 #defaults
 AVAILABLE_UNITS = ["Kilograms (kg)", "Grams (g)"]
 MAX_ALLERGY_LENGTH = 80
-
+MAX_DIET_LENGTH = 100
 #read allergy names and their alternate spellings from the JSON file beside this file.
 ALLERGEN_CATALOG = json.loads(
     Path(__file__).with_name("allergen_catalog.json").read_text(encoding="utf-8")
@@ -17,16 +17,12 @@ ALLERGEN_CATALOG = json.loads(
 def _normalize_allergen(value):
     #ignore grammer comparing allergy names.
     return "".join(character for character in value.casefold() if character.isalnum())
-
-
 # make a quick lookup table, so names points to its standard predefined name.
 ALLERGEN_ALIASES = {
     _normalize_allergen(alias): canonical
     for canonical, aliases in ALLERGEN_CATALOG.items()
     for alias in aliases
 }
-
-
 def _suggest_allergen(value):
     # check for an exact name first, then look for a close spelling. (in "allergen_catalogue.json")
     normalized = _normalize_allergen(value)
@@ -40,23 +36,15 @@ def _suggest_allergen(value):
         cutoff=0.78,
     )
     return ALLERGEN_ALIASES[matches[0]] if matches else None
-
-
-
-
 #----------------------------------render headers----------------------------------
-
 def render_main_ui(): 
     """Render the main page header and primary workspace area."""
     st.title("Meal Planning App")
-
-
-#renders and config for the left sidebar ui 
-def render_side_bar():
-    """Render sidebar settings for meal count and default pantry units."""
+def render_sidebar_header():
+    """Render the sidebar title."""
     st.sidebar.header("Your Profile and Settings")
-
-    # --------------------number of meals-----------------
+def render_meal_count_setting():
+    """Render and return the requested number of meals."""
     input_mode = st.sidebar.selectbox(
         "How do you want to choose meal count?",
         ["Slider", "Number Value"],
@@ -87,19 +75,9 @@ def render_side_bar():
     else:
         st.sidebar.warning("Please choose how many meals you want.") #----no mode if it breaks smh
 
-    # Choose the default weight unit used for new pantry items
-    default_unit = st.sidebar.selectbox(
-        "Default pantry unit",
-        options=AVAILABLE_UNITS,
-        key="default_pantry_unit",
-    )
-
-
-    # ---------------------------------Allergies------------------------
-
-
-
-#--------------------expander - headbar allergies -----------------
+    return meal_count
+def render_allergy_settings():
+    """Render allergy controls and return the selected allergies."""
     allergy_expander = st.sidebar.expander("Allergies") 
     allergy_expander.caption(
         "Suggestions standardize names; always verify recipes and ingredient labels."
@@ -153,7 +131,7 @@ def render_side_bar():
 
         if allergy_expander.button("Cancel", key="cancel_allergy"):
             del st.session_state["pending_allergy"]
-
+    #adds a delete button for the allergies,
     allergy_expander.caption("Selected allergies")
     if allergies:
         for index, allergy in enumerate(list(allergies)):
@@ -162,22 +140,20 @@ def render_side_bar():
                 key=f"remove_allergy_{index}",
             ):
                 allergies.remove(allergy)
+                st.rerun() #reruns to update the list, without this it wont show its deleted
     else:
         allergy_expander.caption("None added.")
 
-    #-----------------return values back to st_app.py so the rest of the app can use them.-------------------------
-    return meal_count, default_unit, allergies
-
-
-def render_pantry_ui(default_unit):
-    """Show selected pantry items and the full ingredient list in separate sections."""
+    return allergies
+def render_pantry_ui():
+    """Show pantry settings and return the pantry items and default unit."""
     pantry_expander = st.sidebar.expander("Pantry", icon=":material/info:")
+    default_unit = pantry_expander.selectbox(
+        "Default pantry unit",
+        options=AVAILABLE_UNITS,
+        key="default_pantry_unit",
+    )
     pantry_expander.subheader("Pantry ingredients")
-
-    # ------------Ensure default_unit is valid------------- 
-    # fall back to "Kilograms (kg)" if unexpected
-    if default_unit not in AVAILABLE_UNITS:
-        default_unit = "Kilograms (kg)"
 
     default_unit_index = AVAILABLE_UNITS.index(default_unit)
     pantry = {}
@@ -213,7 +189,7 @@ def render_pantry_ui(default_unit):
         pantry_expander.caption("No ingredients selected yet.")
 
     # list of ingredients tucked until the user wants to add one. 
-    additional_expander = st.sidebar.expander(
+    additional_expander = pantry_expander.expander(
         "Pantry Ingredients",
         icon=":material/add:",
     )
@@ -224,4 +200,38 @@ def render_pantry_ui(default_unit):
             key=f"pantry_owned_{ingredient}",
         )
 #--------returns the pantry dictionary back to streamlit_app.py.-------------
-    return pantry
+    return pantry, default_unit
+
+def render_dietary_preferences():
+    """Render dietary preference controls and return selected preferences."""
+    diet_expander = st.sidebar.expander("Dietary preferences")
+    diet = st.session_state.setdefault("user_diet", [])
+    diet_expander.caption("Add preferences you want the meal planner to consider.")
+    diet_input = diet_expander.text_input(
+        "Enter one preference at a time",
+        max_chars=MAX_DIET_LENGTH,
+        key="diet_input",
+    )
+
+    if diet_expander.button("Add preference", key="add_diet_preference"):
+        cleaned_preference = diet_input.strip()
+        if not cleaned_preference:
+            diet_expander.warning("Enter a dietary preference first.")
+        elif cleaned_preference.casefold() not in {
+            preference.casefold() for preference in diet
+        }:
+            diet.append(cleaned_preference)
+
+    diet_expander.caption("Selected dietary preferences")
+    if diet:
+        for index, preference in enumerate(list(diet)):
+            if diet_expander.button(
+                f"Remove {preference}",
+                key=f"remove_diet_preference_{index}",
+            ):
+                diet.remove(preference)
+                st.rerun()
+    else:
+        diet_expander.caption("None added.")
+
+    return diet
