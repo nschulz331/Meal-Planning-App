@@ -1,0 +1,65 @@
+{
+  "Peanut": [
+    "peanut",
+    "peanuts",
+    "groundnut",
+    "groundnuts",
+    "peanut butter"
+  ],
+  "Tree nuts": [
+    "tree nut",
+    "tree nuts",
+    "almond",
+    "almonds",
+    "cashew",
+    "cashews",
+    "hazelnut",
+    "hazelnuts",
+    "pecan",
+    "pecans",
+    "pistachio",
+    "pistachios",
+    "walnut",
+    "walnuts",
+    "nuts",
+    "Nuts"
+  ],
+  "Milk": [
+    "milk",
+    "malk",
+    "dairy"
+  ],
+  "Egg": [
+    "egg",
+    "eggs"
+  ],
+  "Wheat": [
+    "wheat"
+  ],
+  "Soy": [
+    "soy",
+    "soya",
+    "soybean",
+    "soybeans"
+  ],
+  "Fish": [
+    "fish"
+  ],
+  "Crustacean shellfish": [
+    "crustacean",
+    "crustaceans",
+    "shellfish",
+    "shrimp",
+    "prawn",
+    "prawns",
+    "crab",
+    "lobster"
+  ],
+  "Sesame": [
+    "sesame"
+  ],
+  "Banana": [
+    "banana",
+    "bananas"
+  ]
+}
