@@ -72,8 +72,8 @@ Progress & Version Roadmap
 
 dev notes : Progress
 
-v0.1: Meal count and allergy input are present,
- but diet and notes controls are still missing.
+v0.1: Meal count and allergy and diet input are present,
+ but notes controls are still missing.
 
 v0.2: Basic pantry selection, quantities, 
 and units are present, but the ingredient 
