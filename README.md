@@ -8,12 +8,10 @@ Designed to generate tailored meal plans in controlled batches, track pantry inv
 
 ## Live Demo & Quick Access
 
-- **Hosted App:** [Insert Hosted App URL]
-- **Scan to Open on Mobile:**
+- **Hosted App:** [(https://meal-planning-app-q6u2wi483wf.streamlit.app/)]
 
-![App QR Code](./assets/qr-code.png)
 
-*(Note: Will update link and QR code once `v1.0` is deployed.)*
+*(Note: Will add QR code once `v1.0` is deployed.)*
 
 ---
 
@@ -89,6 +87,7 @@ Core Streamlit Prototype (v0.0.1 – v1.0 MAJOR)
 - [X] v0.1: Streamlit layout, `st.session_state` setup, and sidebar controls (`meal count`, `diet`, `allergies`, `notes`)
 
 - [X] v0.2: Searchable preset ingredient catalog (`master_ingredient_list.py`), unit selectors, and pre-owned pantry inventory UI
+            updated streamlit link in READ.ME
 
 - [ ] v0.3: Batch sizing and deletion count logic + UI integration
 
