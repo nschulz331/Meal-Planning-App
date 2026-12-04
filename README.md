@@ -70,14 +70,14 @@ Progress & Version Roadmap
 
 ***
 
-dev notes : Progress
+dev notes: Progress
 
-v0.1: Meal count and allergy input are present,
- but diet and notes controls are still missing.
+v0.1: Sidebar controls are present for meal count, dietary preferences,
+allergies, and optional meal-planning notes. Notes are collected for display
+but are not yet sent to a meal generator.
 
-v0.2: Basic pantry selection, quantities, 
-and units are present, but the ingredient 
-catalog is small and not searchable yet
+v0.2: Pantry selection, quantities, units, and case-insensitive ingredient
+search are present. The preset ingredient catalog is still small.
 
 
 PHASE 1:
@@ -86,9 +86,9 @@ Core Streamlit Prototype (v0.0.1 – v1.0 MAJOR)
 
 - [X] v0.0.1: GitHub `README.md` and initial setup files are created. `README.md` has all planned and intended features listed in a clean format for readers. 
 
-- [ ] v0.1: Streamlit layout, `st.session_state` setup, and sidebar controls (`meal count`, `diet`, `allergies`, `notes`)
+- [X] v0.1: Streamlit layout, `st.session_state` setup, and sidebar controls (`meal count`, `diet`, `allergies`, `notes`)
 
-- [ ] v0.2: Searchable preset ingredient catalog (`constants.py`), unit selectors, and pre-owned pantry inventory UI
+- [X] v0.2: Searchable preset ingredient catalog (`master_ingredient_list.py`), unit selectors, and pre-owned pantry inventory UI
 
 - [ ] v0.3: Batch sizing and deletion count logic + UI integration
 

@@ -1,19 +1,27 @@
 import json
 from difflib import get_close_matches
 from pathlib import Path
-
 import streamlit as st
 from master_ingredient_list import MASTER_INGREDIENTS
 #defaults
 AVAILABLE_UNITS = ["Kilograms (kg)", "Grams (g)"]
 MAX_ALLERGY_LENGTH = 80
 MAX_DIET_LENGTH = 100
+COMMON_DIETARY_PREFERENCES = [
+    "Minimal sugar intake",
+    "High protein",
+    "Low sodium",
+    "Low carbohydrate",
+    "Vegetarian",
+    "Vegan",
+    "Pescatarian",
+    "Gluten-free",
+    "Dairy-free",
+]
 #read allergy names and their alternate spellings from the JSON file beside this file.
 ALLERGEN_CATALOG = json.loads(
     Path(__file__).with_name("allergen_catalog.json").read_text(encoding="utf-8")
 )
-
-
 def _normalize_allergen(value):
     #ignore grammer comparing allergy names.
     return "".join(character for character in value.casefold() if character.isalnum())
@@ -90,6 +98,7 @@ def render_allergy_settings():
         "Enter one allergy at a time",
         max_chars=MAX_ALLERGY_LENGTH,
         key="allergy_input",
+        placeholder="Example: peanut butter",
     )
 
     # save the suggestion while waiting for the user to confirm or cancel it.
@@ -155,38 +164,71 @@ def render_pantry_ui():
     )
     pantry_expander.subheader("Pantry ingredients")
 
-    default_unit_index = AVAILABLE_UNITS.index(default_unit)
+    selected_ingredients = [
+        ingredient
+        for ingredient in MASTER_INGREDIENTS
+        if st.session_state.get(f"pantry_owned_{ingredient}", False)
+    ]
+    pantry_details = st.session_state.setdefault("pantry_details", {})
+    for ingredient in selected_ingredients:
+        details = pantry_details.setdefault(ingredient, {})
+        quantity_key = f"pantry_qty_{ingredient}"
+        unit_key = f"pantry_unit_{ingredient}"
+        if quantity_key in st.session_state:
+            details["quantity"] = st.session_state[quantity_key]
+        if unit_key in st.session_state:
+            details["unit"] = st.session_state[unit_key]
+
+    selected_search = ""
+    if selected_ingredients:
+        selected_search = pantry_expander.text_input(
+            "Search selected ingredients",
+            key="pantry_selected_search",
+            placeholder="Example: chicken",
+        )
+
+    matching_ingredients = {
+        ingredient
+        for ingredient in selected_ingredients
+        if selected_search.casefold() in ingredient.casefold()
+    }
     pantry = {}
 
-    #only show details for ingredients checked in the list below.
-    for ingredient in MASTER_INGREDIENTS:
-        if not st.session_state.get(f"pantry_owned_{ingredient}", False):
-            continue
+    for ingredient in selected_ingredients:
+        details = pantry_details[ingredient]
+        if ingredient in matching_ingredients:
+            quantity_key = f"pantry_qty_{ingredient}"
+            unit_key = f"pantry_unit_{ingredient}"
+            if quantity_key not in st.session_state:
+                st.session_state[quantity_key] = details.get("quantity", 0.0)
+            if unit_key not in st.session_state:
+                st.session_state[unit_key] = details.get("unit", default_unit)
 
-        ingredient_expander = pantry_expander.expander(ingredient)
-        quantity = ingredient_expander.number_input(
-            label=f"{ingredient} quantity",
-            min_value=0.0,
-            max_value=9999.0,
-            value=0.0,
-            step=0.1,
-            key=f"pantry_qty_{ingredient}",
-        )
+            ingredient_expander = pantry_expander.expander(ingredient)
+            quantity = ingredient_expander.number_input(
+                label=f"{ingredient} quantity",
+                min_value=0.0,
+                max_value=9999.0,
+                step=0.1,
+                key=quantity_key,
+            )
+            unit = ingredient_expander.selectbox(
+                label=f"{ingredient} unit",
+                options=AVAILABLE_UNITS,
+                key=unit_key,
+            )
+            details["quantity"] = quantity
+            details["unit"] = unit
+        else:
+            quantity = details.get("quantity", 0.0)
+            unit = details.get("unit", default_unit)
 
-        unit = ingredient_expander.selectbox(
-            label=f"{ingredient} unit",
-            options=AVAILABLE_UNITS,
-            index=default_unit_index,
-            key=f"pantry_unit_{ingredient}",
-        )
+        pantry[ingredient] = {"quantity": quantity, "unit": unit}
 
-        pantry[ingredient] = {
-            "quantity": quantity,
-            "unit": unit,
-        }
-
-    if not pantry:
+    if not selected_ingredients:
         pantry_expander.caption("No ingredients selected yet.")
+    elif selected_search and not matching_ingredients:
+        pantry_expander.caption("No selected ingredients match that search.")
 
     # list of ingredients tucked until the user wants to add one. 
     additional_expander = pantry_expander.expander(
@@ -194,29 +236,53 @@ def render_pantry_ui():
         icon=":material/add:",
     )
     additional_expander.caption("Select ingredients to add them to your pantry.")
-    for ingredient in MASTER_INGREDIENTS:
+    ingredient_search = additional_expander.text_input(
+        "Search ingredients",
+        key="pantry_ingredient_search",
+        placeholder="Example: rice",
+    )
+    filtered_ingredients = [
+        ingredient
+        for ingredient in MASTER_INGREDIENTS
+        if ingredient_search.casefold() in ingredient.casefold()
+    ]
+    for ingredient in filtered_ingredients:
         additional_expander.checkbox(
             label=ingredient,
             key=f"pantry_owned_{ingredient}",
         )
+    if ingredient_search and not filtered_ingredients:
+        additional_expander.caption("No ingredients match that search.")
 #--------returns the pantry dictionary back to streamlit_app.py.-------------
     return pantry, default_unit
-
 def render_dietary_preferences():
-    """Render dietary preference controls and return selected preferences."""
+    """render dietary preference controls and return selected preferences."""
     diet_expander = st.sidebar.expander("Dietary preferences")
     diet = st.session_state.setdefault("user_diet", [])
     diet_expander.caption("Add preferences you want the meal planner to consider.")
-    diet_input = diet_expander.text_input(
+    common_preference = diet_expander.selectbox(
+        "Common preferences",
+        options=COMMON_DIETARY_PREFERENCES,
+        key="common_diet_preference",
+    )
+    if diet_expander.button("Add common preference", key="add_common_diet_preference"):
+        if common_preference.casefold() not in {
+            preference.casefold() for preference in diet
+        }:
+            diet.append(common_preference)
+
+    custom_preference_expander = diet_expander.expander("Add custom preference")
+    diet_input = custom_preference_expander.text_input(
         "Enter one preference at a time",
         max_chars=MAX_DIET_LENGTH,
         key="diet_input",
+        placeholder="Example: minimal sugar intake",
     )
 
-    if diet_expander.button("Add preference", key="add_diet_preference"):
+    if custom_preference_expander.button("Add preference", key="add_diet_preference"):
         cleaned_preference = diet_input.strip()
         if not cleaned_preference:
-            diet_expander.warning("Enter a dietary preference first.")
+            custom_preference_expander.warning("Enter a dietary preference first.")
         elif cleaned_preference.casefold() not in {
             preference.casefold() for preference in diet
         }:
@@ -235,3 +301,11 @@ def render_dietary_preferences():
         diet_expander.caption("None added.")
 
     return diet
+def render_meal_notes():
+    """Render and return optional meal-planning notes."""
+    return st.sidebar.text_area(
+        "Additional meal-planning notes",
+        max_chars=100,
+        key="user_meal_notes",
+        placeholder="For example: quick meals or avoid spicy food",
+    )

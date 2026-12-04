@@ -4,6 +4,7 @@ from ui_var import (
     render_dietary_preferences,
     render_main_ui,
     render_meal_count_setting,
+    render_meal_notes,
     render_pantry_ui,
     render_sidebar_header,
 )
@@ -19,6 +20,7 @@ meal_amount_requested = render_meal_count_setting()
 user_allergies = render_allergy_settings()
 user_dietary_preferences = render_dietary_preferences()
 pantry, units_for_food_ingredients = render_pantry_ui()
+user_meal_notes = render_meal_notes()
 
 
 #middle text ui (clarifying to user the valeus being used)
@@ -33,6 +35,7 @@ dietary_preferences_summary = (
     else "None selected"
 )
 st.write(f"Dietary preferences: {dietary_preferences_summary}")
+st.write(f"Additional notes: {user_meal_notes or 'None'}")
 st.divider()
 #writes the pantry from the user to show confirmation in main
 if pantry:
