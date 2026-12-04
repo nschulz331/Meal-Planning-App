@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import streamlit as st
 from ui_var import (
     render_allergy_settings,
@@ -8,6 +11,7 @@ from ui_var import (
     render_pantry_ui,
     render_sidebar_header,
 )
+from recipe_cards import render_recipe_cards
 
 # sets the page name on browser
 st.set_page_config(page_title="Meal Planner App", layout="wide")
@@ -47,6 +51,12 @@ if pantry:
 else:
     st.write("No ingredients selected in your pantry yet.")
 
+st.subheader("Recipe cards (prototype)")
+st.caption("Drag cards by their headers. Recipe data is currently sample content.")
+recipe_catalog_path = Path(__file__).with_name("recipe_catalog.json")
+with recipe_catalog_path.open(encoding="utf-8") as recipe_catalog_file:
+    recipe_catalog = json.load(recipe_catalog_file)
+render_recipe_cards(recipe_catalog)
 
 #for dev for json viewing, delete later
 #st.write("Pantry ingredients raw json:", pantry)

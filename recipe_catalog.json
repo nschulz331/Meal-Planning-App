@@ -1,0 +1,41 @@
+[
+  {
+    "id": "pancakes",
+    "title": "Fluffy Pancakes",
+    "prep": "15 mins",
+    "ingredients": [
+      "1.5 cups flour",
+      "3.5 tsp baking powder",
+      "1 cup milk",
+      "1 egg",
+      "3 tbsp melted butter"
+    ],
+    "steps": "Whisk dry ingredients. Mix in wet ingredients until just combined. Cook on a hot griddle until bubbles form, then flip."
+  },
+  {
+    "id": "guacamole",
+    "title": "Quick Guacamole",
+    "prep": "10 mins",
+    "ingredients": [
+      "3 ripe avocados",
+      "1 lime (juiced)",
+      "1/2 tsp salt",
+      "1/2 cup diced onion",
+      "1 tbsp cilantro"
+    ],
+    "steps": "Mash avocados with lime juice and salt. Fold in onion and cilantro. Serve immediately."
+  },
+  {
+    "id": "garlic_pasta",
+    "title": "Garlic Butter Pasta",
+    "prep": "20 mins",
+    "ingredients": [
+      "8 oz spaghetti",
+      "4 tbsp butter",
+      "4 cloves garlic (minced)",
+      "1/2 cup parmesan",
+      "Parsley & black pepper"
+    ],
+    "steps": "Boil pasta. Sauté garlic in butter until fragrant. Toss pasta with garlic butter, parmesan, and a splash of pasta water."
+  }
+]

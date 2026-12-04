@@ -302,8 +302,10 @@ def render_dietary_preferences():
 
     return diet
 def render_meal_notes():
+
     """Render and return optional meal-planning notes."""
     return st.sidebar.text_area(
+
         "Additional meal-planning notes",
         max_chars=100,
         key="user_meal_notes",

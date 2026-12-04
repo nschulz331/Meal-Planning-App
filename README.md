@@ -77,6 +77,12 @@ but are not yet sent to a meal generator.
 v0.2: Pantry selection, quantities, units, and case-insensitive ingredient
 search are present. The preset ingredient catalog is still small.
 
+v0.3 prototype: Draggable recipe cards load editable sample data from
+`recipe_catalog.json`, with layout positions saved in Streamlit session state.
+`recipe_cards.py` handles rendering; v0.4 will add a separate Gemini response
+module that supplies recipes in the same JSON shape (`id`, `title`, `prep`,
+`ingredients`, and `steps`).
+
 
 PHASE 1:
 
@@ -89,17 +95,17 @@ Core Streamlit Prototype (v0.0.1 – v1.0 MAJOR)
 - [X] v0.2: Searchable preset ingredient catalog (`master_ingredient_list.py`), unit selectors, and pre-owned pantry inventory UI
             updated streamlit link in READ.ME
 
-- [ ] v0.3: Batch sizing and deletion count logic + UI integration
+- [ ] v0.3: Draggable recipe cards with persistent layout and sample recipe data
 
-- [ ] v0.4: Gemini API integration and base prompt context
+- [ ] v0.4: Gemini API integration, validated recipe JSON, and card population from a separate response module
 
-- [ ] v0.5: Anti-duplicate batch context for follow-up meal generation
+- [ ] v0.5: Recipe JSON error handling and filtering
 
-- [ ] v0.6: Pydantic schemas for strict structured JSON validation
+- [ ] v0.6: Anti-duplicate batch context for follow-up meal generation
 
 - [ ] v0.7: Unique ID assignment and master state store
 
-- [ ] v0.8: Formatted `meal cards`, `visibility` toggles, two-step `delete confirmation`, and "keep these, add more" workflow
+- [ ] v0.8: Batch sizing, deletion count, visibility toggles, two-step deletion, and "keep these, add more" workflow
 
 - [ ] v0.9: Client-side pantry-diffing engine and live-syncing shopping list
 
