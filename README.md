@@ -74,14 +74,21 @@ v0.1: Sidebar controls are present for meal count, dietary preferences,
 allergies, and optional meal-planning notes. Notes are collected for display
 but are not yet sent to a meal generator.
 
-v0.2: Pantry selection, quantities, units, and case-insensitive ingredient
-search are present. The preset ingredient catalog is still small.
+v0.2: Pantry selection, quantities, ingredient-specific unit choices, and
+case-insensitive ingredient search are present. The preset ingredient catalog
+is still small.
 
 v0.3 prototype: Draggable recipe cards load editable sample data from
 `recipe_catalog.json`, with layout positions saved in Streamlit session state.
 `recipe_cards.py` handles rendering; v0.4 will add a separate Gemini response
 module that supplies recipes in the same JSON shape (`id`, `title`, `prep`,
 `ingredients`, and `steps`).
+
+v0.4: The Generate meals button sends the user's meal count, allergies,
+dietary preferences, pantry, and notes to Gemini. Gemini responses are
+validated with Pydantic before generated recipes replace the sample cards.
+The app uses Streamlit secrets or an environment variable for the Gemini API
+key and requests structured JSON matching the recipe card shape.
 
 
 PHASE 1:
@@ -95,9 +102,9 @@ Core Streamlit Prototype (v0.0.1 – v1.0 MAJOR)
 - [X] v0.2: Searchable preset ingredient catalog (`master_ingredient_list.py`), unit selectors, and pre-owned pantry inventory UI
             updated streamlit link in READ.ME
 
-- [ ] v0.3: Draggable recipe cards with persistent layout and sample recipe data
+- [X] v0.3: Draggable recipe cards with persistent layout and sample recipe data
 
-- [ ] v0.4: Gemini API integration, validated recipe JSON, and card population from a separate response module
+- [X] v0.4: Gemini API integration, validated recipe JSON, and card population from a separate response module
 
 - [ ] v0.5: Recipe JSON error handling and filtering
 

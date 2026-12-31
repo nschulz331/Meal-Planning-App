@@ -2,9 +2,8 @@ import json
 from difflib import get_close_matches
 from pathlib import Path
 import streamlit as st
-from master_ingredient_list import MASTER_INGREDIENTS
+from master_ingredient_list import INGREDIENT_UNITS, MASTER_INGREDIENTS
 #defaults
-AVAILABLE_UNITS = ["Kilograms (kg)", "Grams (g)"]
 MAX_ALLERGY_LENGTH = 80
 MAX_DIET_LENGTH = 100
 COMMON_DIETARY_PREFERENCES = [
@@ -155,13 +154,8 @@ def render_allergy_settings():
 
     return allergies
 def render_pantry_ui():
-    """Show pantry settings and return the pantry items and default unit."""
+    """Show pantry settings and return each item with its quantity and unit."""
     pantry_expander = st.sidebar.expander("Pantry", icon=":material/info:")
-    default_unit = pantry_expander.selectbox(
-        "Default pantry unit",
-        options=AVAILABLE_UNITS,
-        key="default_pantry_unit",
-    )
     pantry_expander.subheader("Pantry ingredients")
 
     selected_ingredients = [
@@ -201,8 +195,12 @@ def render_pantry_ui():
             unit_key = f"pantry_unit_{ingredient}"
             if quantity_key not in st.session_state:
                 st.session_state[quantity_key] = details.get("quantity", 0.0)
-            if unit_key not in st.session_state:
-                st.session_state[unit_key] = details.get("unit", default_unit)
+            unit_options = INGREDIENT_UNITS[ingredient]
+            saved_unit = details.get("unit")
+            if st.session_state.get(unit_key) not in unit_options:
+                st.session_state[unit_key] = (
+                    saved_unit if saved_unit in unit_options else unit_options[0]
+                )
 
             ingredient_expander = pantry_expander.expander(ingredient)
             quantity = ingredient_expander.number_input(
@@ -214,14 +212,17 @@ def render_pantry_ui():
             )
             unit = ingredient_expander.selectbox(
                 label=f"{ingredient} unit",
-                options=AVAILABLE_UNITS,
+                options=unit_options,
                 key=unit_key,
             )
             details["quantity"] = quantity
             details["unit"] = unit
         else:
             quantity = details.get("quantity", 0.0)
-            unit = details.get("unit", default_unit)
+            unit_options = INGREDIENT_UNITS[ingredient]
+            unit = details.get("unit")
+            if unit not in unit_options:
+                unit = unit_options[0]
 
         pantry[ingredient] = {"quantity": quantity, "unit": unit}
 
@@ -254,7 +255,7 @@ def render_pantry_ui():
     if ingredient_search and not filtered_ingredients:
         additional_expander.caption("No ingredients match that search.")
 #--------returns the pantry dictionary back to streamlit_app.py.-------------
-    return pantry, default_unit
+    return pantry
 def render_dietary_preferences():
     """render dietary preference controls and return selected preferences."""
     diet_expander = st.sidebar.expander("Dietary preferences")
