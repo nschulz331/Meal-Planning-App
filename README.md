@@ -172,3 +172,8 @@ These rules govern upcoming roadmap phases before implementation:
    ```bash
    streamlit run streamlit_app.py
    ```
+
+## License
+
+Copyright (c) 2026 Nolan Schulz. All rights reserved.  
+This is a solo portfolio project—feel free to view the code, but copying, modifying, or redistributing it is not permitted without permission.
